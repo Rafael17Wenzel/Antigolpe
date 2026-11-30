@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { Building2, LayoutDashboard, LogIn, LogOut, Menu, X } from 'lucide-react';
-
+import { LayoutDashboard, LogIn, LogOut, Menu, X } from 'lucide-react';
 const links = [
   { href: '#validador', label: 'Validar vaga/token' },
   { href: '#faq', label: 'Dicas de segurança' },
@@ -22,13 +21,13 @@ export default function Header({ sessao, onSair }) {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-20 items-center justify-between gap-4">
           <a href="#topo" className="flex shrink-0 items-center gap-3 rounded">
-            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primaria text-primaria-sobre shadow-md">
-              <Building2 size={24} aria-hidden="true" />
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg text-primaria-sobre shadow-md">
+              <img src="/icone-bradesco.png" alt="Bradesco" />
             </span>
 
             <span>
               <span className="block text-2xl font-extrabold leading-none tracking-tight text-primaria">
-                bradesco
+                Bradesco
               </span>
               <span className="text-[10px] font-semibold uppercase tracking-wider text-texto-suave">
                 Segurança &amp; Vagas · protótipo

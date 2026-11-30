@@ -7,8 +7,8 @@ export default function Footer() {
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-3">
           <div className="space-y-3">
             <p className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded bg-primaria text-primaria-sobre">
-                <Building2 size={18} aria-hidden="true" />
+              <span className="flex h-8 w-8 items-center justify-center rounded text-primaria-sobre">
+                <img src="/icone-bradesco.png" alt="Bradesco" />
               </span>
               <span className="text-base font-bold tracking-tight text-escuro-sobre">Antigolpe</span>
             </p>
