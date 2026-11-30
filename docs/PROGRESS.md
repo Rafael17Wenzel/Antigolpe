@@ -20,7 +20,7 @@ Para cada sprint preencher:
 - **Data e branch/commit:** 2026-11-17, `main` @ `e492c8f` (auditado com working tree limpo).
 - **Escopo e arquivos:**
   - Inventário e baseline; nenhuma lógica de negócio alterada.
-  - Arquivos adicionados: pacote de instruções (`CLAUDE.md`, `contracts/api.yaml`, `docs/PRODUCT.md`, `docs/ARCHITECTURE.md`, `docs/SECURITY.md`, `docs/ACCESSIBILITY.md`, `docs/DECISIONS.md`, `docs/DESIGN_SYSTEM.md`, `sprints/`, `templates/`) e `docs/AUDIT.md`.
+  - Arquivos adicionados: pacote de instruções (`contracts/api.yaml`, `docs/PRODUCT.md`, `docs/ARCHITECTURE.md`, `docs/SECURITY.md`, `docs/ACCESSIBILITY.md`, `docs/DECISIONS.md`, `docs/DESIGN_SYSTEM.md` e roteiros de sprint — estes removidos em 2026-11-30, D067) e `docs/AUDIT.md`.
   - O `README.md` do pacote **não** foi copiado, para preservar o README do projeto.
 - **Migrações:** nenhuma (não existe banco).
 - **Testes executados e resultados:**
@@ -68,7 +68,7 @@ Para cada sprint preencher:
   - `contracts/api.yaml`: contrato implementado (v0.1.0) com o alvo em `x-alvo` (D009).
   - `docs/DECISIONS.md`: D009 a D012.
 - **Migrações:** nenhuma.
-- **Ambiente de build (D012):** Maven offline com artefatos espelhados do `~/.m2` do usuário (Maven 3.9.16, JDK 21.0.12). O Maven Central não é acessível no ambiente do assistente.
+- **Ambiente de build (D012):** Maven offline com artefatos espelhados do `~/.m2` do usuário (Maven 3.9.16, JDK 21.0.12). O Maven Central não é acessível no ambiente de desenvolvimento.
 - **Testes executados e resultados:**
   - `mvn -o -B test` → **BUILD SUCCESS, 11 testes, 0 falhas** (SmokeTest 10, AntigolpeApplicationTests 1).
   - `mvn -o -B -DskipTests package` → jar de 22 MB gerado.
@@ -422,7 +422,7 @@ Para cada sprint preencher:
   - `scripts/smoke-deploy.sh` contra a simulação local: 13/15; as 2 falhas são as checagens de HTTPS, esperadas em `http://localhost`.
   - Site: `VITE_API_URL=http://localhost:8080 npm run build` servido com os cabeçalhos do `render.yaml` (CSP incluída) → Playwright **52/52**, incluindo OCR e `csp.spec.js` sem violações.
   - `npx eslint src e2e scripts` → OK.
-- **Não verificado:** build da imagem Docker (sem daemon Docker no ambiente do assistente); HTTPS e deploy reais.
+- **Não verificado:** build da imagem Docker (sem daemon Docker no ambiente de desenvolvimento); HTTPS e deploy reais.
 - **Evidências de aceite:**
   - [ ] Backend e frontend via HTTPS — **pendente do deploy** (checagens prontas no smoke test).
   - [x] Banco persiste entre reinícios (simulação com PostgreSQL 16). No plano gratuito do Render o banco **expira em 30 dias** (documentado).
@@ -497,7 +497,7 @@ Para cada sprint preencher:
 ### Riscos
 
 - Banco gratuito do Render expira em 30 dias e não tem backup.
-- Imagem Docker não foi construída no ambiente do assistente (sem daemon); o primeiro build ocorrerá no Render.
+- Imagem Docker não foi construída no ambiente de desenvolvimento (sem daemon); o primeiro build ocorrerá no Render.
 - Nome "bradesco" no logotipo do cabeçalho pode ser lido como marca oficial apesar das ressalvas; avaliar antes de publicação aberta.
 - Alertas `picomatch` em dependências de build (D048).
 
@@ -543,7 +543,7 @@ Para cada sprint preencher:
   - Jar real sem chave: aceite → **503** com a mensagem de problema; sem aceite → **400**; arquivo de 5 MB + 100 bytes → **413**.
   - Playwright → **65/65**, incluindo: IA com aceite (resposta simulada) → revisão → confirmação; IA sem token → campo manual; **API real sem chave → aviso + OCR local lê o token**; falha de rede → aviso + OCR local; sem aceite, nada vai à IA.
   - `npm run contraste` → 0 falhas; `npm run build` → OK; contrato válido.
-- **Não testado:** a chamada real à API do Google (não há chave nem acesso de rede ao serviço no ambiente do assistente). Para testar: defina `GEMINI_API_KEY`, suba o backend, anexe `frontend/e2e/fixtures/print-token.png` no simulador com o aceite marcado.
+- **Não testado:** a chamada real à API do Google (não há chave nem acesso de rede ao serviço no ambiente de desenvolvimento). Para testar: defina `GEMINI_API_KEY`, suba o backend, anexe `frontend/e2e/fixtures/print-token.png` no simulador com o aceite marcado.
 - **Pendências e riscos:**
   - Cota gratuita do Gemini: o Google pode guardar e revisar as imagens; preferir cota paga se houver dados reais.
   - Custo e limites da chave dependem do plano do usuário no Google AI Studio.
@@ -554,3 +554,27 @@ Para cada sprint preencher:
 - Área do RH: "Sair" (no cabeçalho e na área) leva à página principal, não ao login. Causa: a proteção da rota `#/admin` redirecionava ao login antes da troca de rota; agora a rota muda no mesmo render em que a sessão é encerrada.
 - Backend: mensagens de diagnóstico do Gemini no console (configurado/não configurado; código e status do erro do Google, sem a chave).
 - Testes: +1 em `chat.spec.js`, +1 e verificação extra em `rh.spec.js`. Playwright → **67/67**.
+
+## Melhorias de novembro (2026-11-30) — pedido do usuário
+
+**Status: CONCLUÍDA.** Decisões D064 a D068, combinadas com o usuário antes do código.
+
+- **Escopo:**
+  - Cidades do IBGE no cadastro de vagas (combobox dependente da UF; 5.571 registros).
+  - Prejuízo na denúncia (caixa + combobox com 6 opções; salvo e exibido na lista do RH).
+  - Painel do RH (aba inicial de `#/admin`): indicadores, gráficos com tabela equivalente e listas.
+  - Diagrama de arquitetura revisado e completado (atores, controladores, painel, migrations V1–V6, Gemini, CI); MER e DER com `cidade` e os campos de prejuízo.
+  - Coleção Postman (`postman/`) com ambientes local e Render.
+  - Remoção dos arquivos de instrução de IA e das menções a eles; regras em `REGRAS_DO_PROJETO.md`.
+  - Logotipo oficial do Bradesco **não aplicado** (D068).
+- **Migrações:** `V5__cidades.sql` (tabela `cidade`, normalização das cidades existentes, FK composta) e `V6__prejuizo_na_denuncia.sql` (colunas com padrão `FALSE`/nulo; denúncias antigas continuam válidas).
+- **Contrato:** `contracts/api.yaml` v0.9.0 (cidades, tipos de prejuízo, painel, campos novos da denúncia).
+- **Testes executados e resultados:**
+  - `mvn -o -B test` com PostgreSQL 16 → **124 testes, 0 falhas, 0 ignorados** (inclui `MelhoriasNovembroTest`, 9 testes: contagem do IBGE, 27 capitais, validação cidade/UF, FK, prejuízo, painel protegido).
+  - `npx eslint src e2e scripts` → sem erros; `npm run contraste` → 0 falhas; `npm run build` → OK.
+  - `npx playwright test` (Chromium + axe, os dois temas) → **70/70** (inclui painel, combobox de cidades com 140 opções em TO e os 2 testes de prejuízo).
+  - Newman (coleção Postman contra o jar local) → 22/22 requisições com o resultado esperado.
+- **Correção durante os testes:** `aria-controls` da caixa de prejuízo apontava para um elemento ainda inexistente (axe `aria-valid-attr-value`); agora só é definido quando o combobox aparece.
+- **Pendências e riscos:**
+  - A base do IBGE é estática (snapshot); municípios criados no futuro exigem nova migration.
+  - Vagas antigas com cidade escrita de forma diferente da oficial ficaram sem cidade após a V5 (o RH pode reeditar).

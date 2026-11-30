@@ -17,6 +17,49 @@ test.describe('denúncia', () => {
     await expect(page.locator('#denunciar')).toContainText('não é encaminhada ao Bradesco');
   });
 
+  test('prejuízo: caixa revela "Como você foi lesado?" e o tipo é enviado', async ({ page }) => {
+    const tipo = page.locator('#tipoPrejuizo');
+    await expect(tipo).toHaveCount(0);
+    await page.getByLabel('Você sofreu algum tipo de prejuízo?').check();
+    await expect(page.getByLabel(/Como você foi lesado\?/)).toBeVisible();
+    await expect(tipo.locator('option')).toHaveText([
+      'Selecione',
+      'Paguei taxa ou valor (Pix, boleto, cartão)',
+      'Enviei documentos pessoais',
+      'Informei dados bancários ou senhas',
+      'Comprei curso, kit ou uniforme exigido',
+      'Instalei aplicativo ou cliquei em link',
+      'Outro',
+    ]);
+
+    await page.fill('#descricao', 'Paguei uma taxa de cadastro.');
+    await page.check('#aceiteAviso');
+    await page.getByRole('button', { name: 'Enviar denúncia' }).click();
+    await expect(page.locator('#denunciar [role="alert"]')).toHaveText('Escolha como você foi lesado.');
+
+    await tipo.selectOption('PAGAMENTO');
+    const [req] = await Promise.all([
+      page.waitForRequest((r) => r.url().endsWith('/api/denuncias') && r.method() === 'POST'),
+      page.getByRole('button', { name: 'Enviar denúncia' }).click(),
+    ]);
+    expect(req.postDataJSON()).toMatchObject({ sofreuPrejuizo: true, tipoPrejuizo: 'PAGAMENTO' });
+    await expect(page.locator('#denunciar')).toContainText(/Protocolo:\s*AG-/);
+    await expect(page.locator('#sofreuPrejuizo')).not.toBeChecked();
+  });
+
+  test('desmarcar o prejuízo limpa o tipo', async ({ page }) => {
+    await page.getByLabel('Você sofreu algum tipo de prejuízo?').check();
+    await page.locator('#tipoPrejuizo').selectOption('OUTRO');
+    await page.getByLabel('Você sofreu algum tipo de prejuízo?').uncheck();
+    await page.fill('#descricao', 'Sem prejuízo.');
+    await page.check('#aceiteAviso');
+    const [req] = await Promise.all([
+      page.waitForRequest((r) => r.url().endsWith('/api/denuncias') && r.method() === 'POST'),
+      page.getByRole('button', { name: 'Enviar denúncia' }).click(),
+    ]);
+    expect(req.postDataJSON()).toMatchObject({ sofreuPrejuizo: false, tipoPrejuizo: null });
+  });
+
   test('exige confirmação do aviso de privacidade', async ({ page }) => {
     await page.fill('#descricao', 'Detalhes');
     await page.getByRole('button', { name: 'Enviar denúncia' }).click();

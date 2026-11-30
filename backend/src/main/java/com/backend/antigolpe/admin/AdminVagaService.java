@@ -138,6 +138,12 @@ public class AdminVagaService {
         if (uf != null && !existeUf(uf)) {
             throw erro("UF inválida.");
         }
+        String cidade = vazio(f.cidade()) ? null : f.cidade().trim();
+        if (cidade != null) {
+            if (uf == null) throw erro("Escolha a UF antes da cidade.");
+            cidade = nomeOficialDaCidade(uf, cidade);
+            if (cidade == null) throw erro("Cidade não encontrada nessa UF.");
+        }
         LocalDate hoje = LocalDate.now(clock.withZone(FUSO));
         if (f.tokenValidoAte().isBefore(hoje)) {
             throw erro("A validade do token não pode ser uma data passada.");
@@ -150,7 +156,7 @@ public class AdminVagaService {
             Integer n = jdbc.queryForObject("SELECT COUNT(*) FROM curso WHERE slug = :s", Map.of("s", c), Integer.class);
             if (n == null || n == 0) throw erro("Curso desconhecido: " + c);
         }
-        return new Dados(f.cargo().trim(), uf, vazio(f.cidade()) ? null : f.cidade().trim(),
+        return new Dados(f.cargo().trim(), uf, cidade,
             f.fonteCadastrada().trim(), validoAte, cursos);
     }
 
@@ -189,6 +195,14 @@ public class AdminVagaService {
     private Vaga encontrar(String slug) {
         return vagas.findBySlug(slug)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Vaga não encontrada."));
+    }
+
+    /** Nome oficial (IBGE) da cidade na UF, ignorando maiúsculas; null se não existir. */
+    private String nomeOficialDaCidade(String uf, String cidade) {
+        List<String> nomes = jdbc.queryForList(
+            "SELECT nome FROM cidade WHERE uf = :uf AND LOWER(nome) = LOWER(:nome)",
+            Map.of("uf", uf, "nome", cidade), String.class);
+        return nomes.isEmpty() ? null : nomes.get(0);
     }
 
     private boolean existeUf(String uf) {

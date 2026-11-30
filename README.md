@@ -33,7 +33,10 @@ Botão **Entrar** no cabeçalho → login → área protegida (`#/admin`).
   cursos do catálogo), **encerrar** (situação ENCERRADA) e **excluir** definitivamente (com confirmação).
 - **Token:** gerado automaticamente ao criar a vaga (`BRD-BR-<UF|RM>-…`) e **sempre visível** para o RH,
   com botão de copiar. Mudar a região da vaga revoga o token e gera outro com o novo prefixo.
-- **Denúncias:** lista somente leitura.
+- **Painel** (aba inicial): indicadores, consultas por dia, denúncias por semana, vagas por situação, modalidade
+  e UF, tipos de prejuízo, tokens a vencer e últimas denúncias. Cada gráfico tem "Ver dados em tabela".
+- **Cidade:** combobox com os municípios do IBGE da UF escolhida.
+- **Denúncias:** lista somente leitura, com a coluna **Prejuízo**.
 - Sessão por JWT de 8 horas, guardada só na aba do navegador; "Sair" encerra na hora.
 
 ---
@@ -212,7 +215,12 @@ bash scripts/smoke-deploy.sh https://<api>.onrender.com https://<site>.onrender.
 
 ## API
 
-Contrato completo: [`contracts/api.yaml`](contracts/api.yaml). Erros sempre no formato `{ "mensagem": "..." }`.
+Contrato completo: [`contracts/api.yaml`](contracts/api.yaml). Para testar no Postman, importe
+[`postman/Antigolpe.postman_collection.json`](postman/Antigolpe.postman_collection.json) e um dos ambientes da
+mesma pasta (local ou Render); rode "Login do RH" primeiro: o JWT fica guardado em `{{jwt}}` para a pasta do RH.
+Regras permanentes do projeto: [`docs/REGRAS_DO_PROJETO.md`](docs/REGRAS_DO_PROJETO.md).
+
+ Erros sempre no formato `{ "mensagem": "..." }`.
 
 | Método | Rota | Uso |
 |---|---|---|
@@ -220,11 +228,14 @@ Contrato completo: [`contracts/api.yaml`](contracts/api.yaml). Erros sempre no f
 | POST | `/api/denuncias` | registra denúncia (201, protocolo `AG-…`); exige `aceiteAviso`; não é enviada a terceiros |
 | GET | `/api/vagas/sugestoes?uf=SP` | até 3 vagas publicadas (UF escolhida → remotas); sem links; vagas fictícias rotuladas |
 | GET | `/api/regioes` | 27 UFs para seleção manual de região |
+| GET | `/api/regioes/{uf}/cidades` | municípios do IBGE da UF (nome, código, capital) |
+| GET | `/api/denuncias/tipos-prejuizo` | opções de "Como você foi lesado?" |
 | POST | `/api/simulador/ler-imagem` | print (multipart, `consentimento=true`) → `{ token, origem: "ia" }` via Gemini; 503 = usar leitura local |
 | POST | `/api/admin/login` | login do RH → JWT (8 h) |
 | GET/POST/PUT/DELETE | `/api/admin/vagas[/{id}]` | gestão de vagas (requer `Authorization: Bearer`) |
 | POST | `/api/admin/vagas/{id}/encerrar` | encerra a vaga |
 | GET | `/api/admin/denuncias`, `/api/admin/cursos` | denúncias (leitura) e catálogo de cursos |
+| GET | `/api/admin/painel` | dados do painel do RH |
 | GET | `/actuator/health` | health check |
 
 Exemplo de resposta confirmada:

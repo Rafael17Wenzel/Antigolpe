@@ -39,5 +39,6 @@ public final class AdminDtos {
                            OffsetDateTime criadaEm, List<CursoRef> cursos, List<TokenView> tokens) {}
 
     public record DenunciaView(String protocolo, OffsetDateTime registradaEm, String urlSuspeita,
-                               String descricao, String emailContato, boolean ligadaAValidacao) {}
+                               String descricao, String emailContato, boolean ligadaAValidacao,
+                               boolean sofreuPrejuizo, String tipoPrejuizo, String tipoPrejuizoRotulo) {}
 }

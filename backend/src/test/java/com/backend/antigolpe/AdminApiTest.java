@@ -64,9 +64,10 @@ class AdminApiTest {
 
     private String form(String cargo, String modalidade, String uf, String situacao, LocalDate validoAte, String cursos) {
         return """
-            {"cargo":"%s","modalidade":"%s","uf":%s,"cidade":"Recife","fonteCadastrada":"Cadastro do RH (teste)",
+            {"cargo":"%s","modalidade":"%s","uf":%s,"cidade":%s,"fonteCadastrada":"Cadastro do RH (teste)",
              "situacao":"%s","ficticia":true,"tokenValidoAte":"%s","cursos":%s}
-            """.formatted(cargo, modalidade, uf == null ? "null" : "\"" + uf + "\"", situacao, validoAte, cursos);
+            """.formatted(cargo, modalidade, uf == null ? "null" : "\"" + uf + "\"",
+                "PE".equalsIgnoreCase(uf) ? "\"Recife\"" : "null", situacao, validoAte, cursos);
     }
 
     private ResultActions validar(String token) throws Exception {

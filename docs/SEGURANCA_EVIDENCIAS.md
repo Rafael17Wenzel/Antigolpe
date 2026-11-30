@@ -39,7 +39,7 @@ grep do token nos logs → 0 ocorrências
 - `npm audit` (inclui dev) → 12 altas, todas `picomatch` (ReDoS) em Tailwind 3/Vite, usadas só no build com padrões
   definidos pelo projeto. Correção exige Tailwind 4: risco aceito (D048).
 - Backend: Spring Boot 4.1.2, PostgreSQL JDBC e H2 nas versões gerenciadas pelo Boot. A verificação OWASP
-  Dependency-Check não roda no ambiente do assistente (sem acesso à base NVD); recomendada no CI pós-MVP.
+  Dependency-Check não roda no ambiente de desenvolvimento (sem acesso à base NVD); recomendada no CI pós-MVP.
 
 ## CORS e segredos
 

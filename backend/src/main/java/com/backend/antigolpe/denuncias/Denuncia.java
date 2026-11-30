@@ -35,6 +35,13 @@ public class Denuncia {
     @Column(name = "registrada_em", nullable = false)
     private OffsetDateTime registradaEm;
 
+    @Column(name = "sofreu_prejuizo", nullable = false)
+    private boolean sofreuPrejuizo;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "tipo_prejuizo", length = 30)
+    private TipoPrejuizo tipoPrejuizo;
+
     protected Denuncia() {}
 
     public Denuncia(String protocolo, String urlSuspeita, String emailContato, String descricao,
@@ -48,6 +55,13 @@ public class Denuncia {
         this.registradaEm = registradaEm;
     }
 
+    public Denuncia(String protocolo, String urlSuspeita, String emailContato, String descricao,
+                    UUID validacaoId, OffsetDateTime registradaEm, TipoPrejuizo tipoPrejuizo) {
+        this(protocolo, urlSuspeita, emailContato, descricao, validacaoId, registradaEm);
+        this.sofreuPrejuizo = tipoPrejuizo != null;
+        this.tipoPrejuizo = tipoPrejuizo;
+    }
+
     public Long getId() { return id; }
     public String getProtocolo() { return protocolo; }
     public String getUrlSuspeita() { return urlSuspeita; }
@@ -55,4 +69,6 @@ public class Denuncia {
     public String getDescricao() { return descricao; }
     public UUID getValidacaoId() { return validacaoId; }
     public OffsetDateTime getRegistradaEm() { return registradaEm; }
+    public boolean isSofreuPrejuizo() { return sofreuPrejuizo; }
+    public TipoPrejuizo getTipoPrejuizo() { return tipoPrejuizo; }
 }

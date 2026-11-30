@@ -125,6 +125,6 @@ Total de falhas: 0
 | Hierarquia de títulos: h1 (destaque) → h2 (seções) → h3 (resultado, cursos, FAQ) | Revisado |
 | Ícones decorativos com `aria-hidden`; links externos avisam "(abre em nova aba)" | Revisado |
 | Toast: pausa sob o mouse ou com foco; o conteúdo também aparece na página | Implementado |
-| **Leitor de tela (NVDA ou VoiceOver)** | **PENDENTE**: não há leitor de tela no ambiente de desenvolvimento do assistente. Sugestão de roteiro: validar token confirmado, não confirmado, enviar denúncia e abrir o modal, conferindo os anúncios |
+| **Leitor de tela (NVDA ou VoiceOver)** | **PENDENTE**: não há leitor de tela no ambiente de desenvolvimento. Sugestão de roteiro: validar token confirmado, não confirmado, enviar denúncia e abrir o modal, conferindo os anúncios |
 | **Zoom de 200% pelo navegador (Ctrl +)** | **PENDENTE de verificação manual** (o reflow a 320 px cobre o caso de 400%) |
 | **Teste em dispositivo móvel real** | **PENDENTE** |

@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { CircleAlert, LoaderCircle, Save, X } from 'lucide-react';
 
+import { listarCidades } from '../api';
 import { MODALIDADES, SITUACOES, dataIso, tokenAtual } from './util';
+
+// Municípios por UF já buscados nesta sessão (a lista do IBGE não muda durante o uso)
+const cacheCidades = new Map();
 
 const inputClass =
   'min-h-alvo w-full rounded-lg border border-borda-forte bg-superficie px-3 text-sm text-texto placeholder:text-texto-suave disabled:bg-superficie-2';
@@ -43,6 +47,35 @@ export default function VagaFormRh({ vaga, regioes, cursos, onSalvar, onCancelar
   const [erro, setErro] = useState(null);
   const tituloRef = useRef(null);
   const [hoje] = useState(() => dataIso(Date.now()));
+
+  // Cidades da UF escolhida (mesmo padrão do campo de UF: lista fechada)
+  const [cidades, setCidades] = useState(() => (f.uf ? cacheCidades.get(f.uf) ?? null : []));
+  const [erroCidades, setErroCidades] = useState(false);
+
+  useEffect(() => {
+    if (!f.uf) return undefined;
+    if (cacheCidades.has(f.uf)) return undefined;
+    let ativo = true;
+    listarCidades(f.uf)
+      .then((lista) => {
+        cacheCidades.set(f.uf, lista);
+        if (ativo) {
+          setCidades(lista);
+          setErroCidades(false);
+        }
+      })
+      .catch(() => ativo && setErroCidades(true));
+    return () => {
+      ativo = false;
+    };
+  }, [f.uf]);
+
+  function trocarUf(event) {
+    const uf = event.target.value;
+    setF((atual) => ({ ...atual, uf, cidade: '' }));
+    setCidades(uf ? cacheCidades.get(uf) ?? null : []);
+    setErroCidades(false);
+  }
 
   useEffect(() => {
     tituloRef.current?.focus();
@@ -107,7 +140,7 @@ export default function VagaFormRh({ vaga, regioes, cursos, onSalvar, onCancelar
         </div>
         <div>
           <label htmlFor="vaga-uf" className={labelClass}>UF {f.modalidade === 'REMOTA' ? '(opcional)' : '*'}</label>
-          <select id="vaga-uf" value={f.uf} onChange={campo('uf')} className={inputClass} aria-describedby="vaga-uf-dica">
+          <select id="vaga-uf" value={f.uf} onChange={trocarUf} className={inputClass} aria-describedby="vaga-uf-dica">
             <option value="">{f.modalidade === 'REMOTA' ? 'Sem UF (remota)' : 'Selecione'}</option>
             {regioes.map((r) => <option key={r.uf} value={r.uf}>{r.nome} ({r.uf})</option>)}
           </select>
@@ -117,7 +150,29 @@ export default function VagaFormRh({ vaga, regioes, cursos, onSalvar, onCancelar
         </div>
         <div>
           <label htmlFor="vaga-cidade" className={labelClass}>Cidade (opcional)</label>
-          <input id="vaga-cidade" value={f.cidade} onChange={campo('cidade')} maxLength={100} className={inputClass} />
+          <select
+            id="vaga-cidade"
+            value={f.cidade}
+            onChange={campo('cidade')}
+            disabled={!f.uf || cidades === null}
+            aria-describedby="vaga-cidade-dica"
+            className={inputClass}
+          >
+            <option value="">
+              {!f.uf ? 'Escolha a UF primeiro' : cidades === null ? 'Carregando cidades…' : 'Sem cidade definida'}
+            </option>
+            {(cidades || []).map((c) => (
+              <option key={c.codigoIbge} value={c.nome}>
+                {c.nome}
+                {c.capital ? ' (capital)' : ''}
+              </option>
+            ))}
+          </select>
+          <p id="vaga-cidade-dica" className="mt-1 text-xs text-texto-suave">
+            {erroCidades
+              ? 'Não foi possível carregar as cidades. Troque a UF ou tente novamente.'
+              : 'Municípios do IBGE da UF escolhida.'}
+          </p>
         </div>
         <div>
           <label htmlFor="vaga-situacao" className={labelClass}>Situação *</label>

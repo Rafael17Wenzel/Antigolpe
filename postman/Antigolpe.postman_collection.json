@@ -1,0 +1,722 @@
+{
+  "info": {
+    "_postman_id": "27c78d9a-5791-5bbb-b103-3ac4842b6014",
+    "name": "Antigolpe — API (protótipo acadêmico)",
+    "description": "Coleção dos endpoints do backend Antigolpe. Protótipo acadêmico, não oficial.\n\n1. Suba o backend (ex.: perfil h2) e escolha o ambiente \"Antigolpe — local\".\n2. Rode \"RH → Login\" antes das rotas do RH: o JWT fica em {{jwt}}.\n3. A ordem da pasta RH (criar → editar → validar → encerrar → excluir) pode ser executada pelo Collection Runner.\n\nContrato: contracts/api.yaml.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Validade do token de vaga: daqui a 30 dias (AAAA-MM-DD)",
+          "if (!pm.collectionVariables.get('tokenValidoAte')) {",
+          "  const d = new Date(Date.now() + 30 * 864e5);",
+          "  pm.collectionVariables.set('tokenValidoAte', d.toISOString().slice(0, 10));",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Público",
+      "description": "Rotas abertas usadas pelo site.",
+      "item": [
+        {
+          "name": "Validar token (confirmado)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vagas/validar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vagas",
+                "validar"
+              ]
+            },
+            "description": "Valida token, link ou texto. Com dados de demonstração, este token é CONFIRMADO. O link nunca é acessado pelo servidor.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tokenOuLink\": \"BRD-BR-SP-7K2M9Q4XH3TZ8NWD\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test('status público', () => pm.expect(['CONFIRMADO','NAO_CONFIRMADO']).to.include(r.status));",
+                  "pm.collectionVariables.set('idValidacao', r.idValidacao);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Validar link sem token (não confirmado)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vagas/validar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vagas",
+                "validar"
+              ]
+            },
+            "description": "Link sem token: NAO_CONFIRMADO (nunca é chamado de golpe).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tokenOuLink\": \"http://bradesco-vagas-premio.example/inscricao\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Validar token revogado (mesma resposta pública)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vagas/validar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vagas",
+                "validar"
+              ]
+            },
+            "description": "Expirado, revogado, vaga encerrada e não encontrado recebem a mesma resposta (anti-enumeração).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tokenOuLink\": \"BRD-BR-MG-R5V9K3T7B2N8D4XC\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Sugestões de vagas por UF",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vagas/sugestoes?uf=SP&cidade=Campinas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vagas",
+                "sugestoes"
+              ],
+              "query": [
+                {
+                  "key": "uf",
+                  "value": "SP",
+                  "description": "UF escolhida pela pessoa"
+                },
+                {
+                  "key": "cidade",
+                  "value": "Campinas",
+                  "description": "opcional: mesma cidade primeiro"
+                }
+              ]
+            },
+            "description": "Até 3 vagas publicadas na UF (depois remotas). Limite: 30/min por cliente."
+          }
+        },
+        {
+          "name": "UFs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/regioes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "regioes"
+              ]
+            },
+            "description": "27 UFs."
+          }
+        },
+        {
+          "name": "Cidades da UF (IBGE)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/regioes/{{uf}}/cidades",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "regioes",
+                "{{uf}}",
+                "cidades"
+              ]
+            },
+            "description": "Municípios do IBGE da UF (ex.: TO = 139)."
+          }
+        },
+        {
+          "name": "Tipos de prejuízo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/denuncias/tipos-prejuizo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "denuncias",
+                "tipos-prejuizo"
+              ]
+            },
+            "description": "Opções de \"Como você foi lesado?\"."
+          }
+        },
+        {
+          "name": "Registrar denúncia (sem prejuízo)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/denuncias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "denuncias"
+              ]
+            },
+            "description": "Exige aceiteAviso = true. 201 com protocolo AG-…. Limite: 10/h por cliente.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"urlSuspeita\": \"http://bradesco-vagas-premio.example/inscricao\",\n  \"emailContato\": null,\n  \"descricao\": \"Pediram pagamento de taxa para a entrevista.\",\n  \"idValidacao\": \"{{idValidacao}}\",\n  \"aceiteAviso\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.test('protocolo', () => pm.expect(pm.response.json().protocolo).to.match(/^AG-/));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registrar denúncia (com prejuízo)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/denuncias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "denuncias"
+              ]
+            },
+            "description": "Com sofreuPrejuizo = true, tipoPrejuizo é obrigatório (valores em \"Tipos de prejuízo\").",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"urlSuspeita\": \"https://vaga-falsa.example\",\n  \"descricao\": \"Paguei uma taxa de cadastro pelo Pix.\",\n  \"aceiteAviso\": true,\n  \"sofreuPrejuizo\": true,\n  \"tipoPrejuizo\": \"PAGAMENTO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Simulador",
+      "item": [
+        {
+          "name": "Ler token de um print (Gemini)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/simulador/ler-imagem",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "simulador",
+                "ler-imagem"
+              ]
+            },
+            "description": "Multipart: imagem PNG/JPEG/WebP até 5 MB + consentimento=true. Sem GEMINI_API_KEY no backend responde 503 (o site usa a leitura local). Limite: 5/min. Selecione o arquivo em Body → imagem (ex.: frontend/e2e/fixtures/print-token.png).",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "imagem",
+                  "type": "file",
+                  "src": [],
+                  "description": "print da mensagem"
+                },
+                {
+                  "key": "consentimento",
+                  "value": "true",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "RH (requer JWT)",
+      "description": "Autenticação Bearer com {{jwt}} (rode \"Login\" primeiro).",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{jwt}}",
+            "type": "string"
+          }
+        ]
+      },
+      "item": [
+        {
+          "name": "Login (root/root)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "login"
+              ]
+            },
+            "description": "Usuário fixo de demonstração. Guarda o JWT (8 h) na variável {{jwt}}, usada pelas demais requisições desta pasta. Limite: 5/min.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario\": \"root\",\n  \"senha\": \"root\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('jwt', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Painel",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/painel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "painel"
+              ]
+            },
+            "description": "Indicadores, séries e listas do painel."
+          }
+        },
+        {
+          "name": "Listar vagas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/vagas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "vagas"
+              ]
+            },
+            "description": "Todas as vagas, com cursos e tokens (código visível)."
+          }
+        },
+        {
+          "name": "Criar vaga (gera token)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/vagas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "vagas"
+              ]
+            },
+            "description": "Cria a vaga e gera o token BRD-BR-<UF>-…. Guarda {{vagaId}} e {{tokenVaga}}. A cidade precisa ser um município do IBGE da UF.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cargo\": \"Analista de Crédito\",\n  \"modalidade\": \"PRESENCIAL\",\n  \"uf\": \"TO\",\n  \"cidade\": \"Palmas\",\n  \"fonteCadastrada\": \"Cadastro de teste (Postman)\",\n  \"situacao\": \"PUBLICADA\",\n  \"ficticia\": true,\n  \"tokenValidoAte\": \"{{tokenValidoAte}}\",\n  \"cursos\": [\n    \"educacao-financeira\",\n    \"lgpd\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "const v = pm.response.json();",
+                  "pm.collectionVariables.set('vagaId', v.id);",
+                  "pm.collectionVariables.set('tokenVaga', v.tokens[v.tokens.length-1].codigo);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detalhar vaga",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/vagas/{{vagaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "vagas",
+                "{{vagaId}}"
+              ]
+            },
+            "description": "Uma vaga pelo id (slug)."
+          }
+        },
+        {
+          "name": "Editar vaga",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/vagas/{{vagaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "vagas",
+                "{{vagaId}}"
+              ]
+            },
+            "description": "Mesma UF: mantém o token. Outra UF: revoga e emite token novo.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cargo\": \"Analista de Crédito Sênior\",\n  \"modalidade\": \"PRESENCIAL\",\n  \"uf\": \"TO\",\n  \"cidade\": \"Palmas\",\n  \"fonteCadastrada\": \"Cadastro de teste (Postman)\",\n  \"situacao\": \"PUBLICADA\",\n  \"ficticia\": true,\n  \"tokenValidoAte\": \"{{tokenValidoAte}}\",\n  \"cursos\": [\n    \"educacao-financeira\",\n    \"lgpd\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Validar o token da vaga criada",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vagas/validar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vagas",
+                "validar"
+              ]
+            },
+            "description": "Rota pública: confirma o token gerado pelo RH.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tokenOuLink\": \"{{tokenVaga}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Encerrar vaga",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/vagas/{{vagaId}}/encerrar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "vagas",
+                "{{vagaId}}",
+                "encerrar"
+              ]
+            },
+            "description": "Situação ENCERRADA; o token deixa de confirmar."
+          }
+        },
+        {
+          "name": "Excluir vaga",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/vagas/{{vagaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "vagas",
+                "{{vagaId}}"
+              ]
+            },
+            "description": "Remove a vaga, os tokens e os cursos ligados (204)."
+          }
+        },
+        {
+          "name": "Catálogo de cursos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/cursos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "cursos"
+              ]
+            },
+            "description": "Cursos que podem ser ligados a uma vaga."
+          }
+        },
+        {
+          "name": "Listar denúncias",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/denuncias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "denuncias"
+              ]
+            },
+            "description": "As 500 mais recentes (somente leitura)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Operação",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/actuator/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "actuator",
+                "health"
+              ]
+            },
+            "description": "Usado pelo Render."
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "jwt",
+      "value": ""
+    },
+    {
+      "key": "vagaId",
+      "value": ""
+    },
+    {
+      "key": "tokenVaga",
+      "value": ""
+    },
+    {
+      "key": "idValidacao",
+      "value": ""
+    },
+    {
+      "key": "uf",
+      "value": "TO"
+    },
+    {
+      "key": "tokenValidoAte",
+      "value": ""
+    }
+  ]
+}

@@ -60,7 +60,7 @@ export default function DenunciasRh({ chamar }) {
 
       {denuncias?.length > 0 && (
         <div className="overflow-x-auto rounded-lg border border-borda">
-          <table className="w-full min-w-[720px] text-left text-sm text-texto">
+          <table className="w-full min-w-[860px] text-left text-sm text-texto">
             <caption className="sr-only">Denúncias recebidas, da mais recente para a mais antiga</caption>
             <thead className="bg-superficie-2 text-xs uppercase tracking-wide">
               <tr>
@@ -68,6 +68,7 @@ export default function DenunciasRh({ chamar }) {
                 <th scope="col" className="px-3 py-2">Recebida em</th>
                 <th scope="col" className="px-3 py-2">Link suspeito</th>
                 <th scope="col" className="px-3 py-2">Descrição</th>
+                <th scope="col" className="px-3 py-2">Prejuízo</th>
                 <th scope="col" className="px-3 py-2">Contato</th>
               </tr>
             </thead>
@@ -78,6 +79,13 @@ export default function DenunciasRh({ chamar }) {
                   <td className="whitespace-nowrap px-3 py-3">{dataHora(d.registradaEm)}</td>
                   <td className="max-w-[16rem] break-all px-3 py-3 font-mono text-xs">{d.urlSuspeita}</td>
                   <td className="max-w-[22rem] whitespace-pre-wrap break-words px-3 py-3">{d.descricao}</td>
+                  <td className="px-3 py-3 text-xs">
+                    {d.sofreuPrejuizo ? (
+                      <span className="font-semibold text-perigo-texto">{d.tipoPrejuizoRotulo}</span>
+                    ) : (
+                      <span className="text-texto-suave">Não informado</span>
+                    )}
+                  </td>
                   <td className="px-3 py-3 text-xs">
                     {d.emailContato || <span className="text-texto-suave">Não informado</span>}
                     {d.ligadaAValidacao && <span className="mt-0.5 block text-texto-suave">Após uma consulta</span>}

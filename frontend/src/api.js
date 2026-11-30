@@ -83,7 +83,9 @@ export function registrarDenuncia({
   emailContato,
   descricao,
   idValidacao,
-  aceiteAviso
+  aceiteAviso,
+  sofreuPrejuizo,
+  tipoPrejuizo
 }) {
   return request("/api/denuncias", {
     method: "POST",
@@ -92,7 +94,9 @@ export function registrarDenuncia({
       emailContato: emailContato || null,
       descricao,
       idValidacao: idValidacao || null,
-      aceiteAviso: Boolean(aceiteAviso)
+      aceiteAviso: Boolean(aceiteAviso),
+      sofreuPrejuizo: Boolean(sofreuPrejuizo),
+      tipoPrejuizo: sofreuPrejuizo ? tipoPrejuizo || null : null
     }
   });
 }
@@ -185,4 +189,19 @@ export async function lerImagemComIa(arquivo) {
     throw error;
   }
   return corpo;
+}
+
+/** GET /api/regioes/{uf}/cidades → [{ codigoIbge, nome, capital }] (municípios do IBGE) */
+export function listarCidades(uf) {
+  return request(`/api/regioes/${encodeURIComponent(uf)}/cidades`);
+}
+
+/** GET /api/denuncias/tipos-prejuizo → [{ valor, rotulo }] */
+export function listarTiposPrejuizo() {
+  return request("/api/denuncias/tipos-prejuizo");
+}
+
+/** GET /api/admin/painel → indicadores, séries e listas do painel do RH (requer JWT) */
+export function painelRh(token) {
+  return request("/api/admin/painel", { token });
 }

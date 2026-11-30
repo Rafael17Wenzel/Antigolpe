@@ -85,4 +85,4 @@ gerado (detalhes em `docs/PROGRESS.md`, Sprint 09): migrations aplicadas, dados 
 CORS só para a origem configurada, nenhum segredo ou token nos logs; build do site servido com os mesmos
 cabeçalhos do `render.yaml` passou nos 52 testes E2E, inclusive o OCR sob a CSP.
 
-**Não verificado:** build da imagem Docker (sem Docker no ambiente do assistente), HTTPS real e deploy.
+**Não verificado:** build da imagem Docker (sem Docker no ambiente de desenvolvimento), HTTPS real e deploy.

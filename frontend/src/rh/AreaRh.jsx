@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Briefcase, Flag, LogOut } from 'lucide-react';
+import { Briefcase, Flag, LayoutDashboard, LogOut } from 'lucide-react';
 
 import { listarCursosRh, listarRegioes } from '../api';
 import DenunciasRh from './DenunciasRh';
+import PainelRh from './PainelRh';
 import VagasRh from './VagasRh';
 
 const ABAS = [
+  { id: 'painel', rotulo: 'Painel', icone: LayoutDashboard },
   { id: 'vagas', rotulo: 'Vagas', icone: Briefcase },
   { id: 'denuncias', rotulo: 'Denúncias', icone: Flag },
 ];
@@ -14,7 +16,7 @@ const ABAS = [
  * Área protegida do RH. Toda chamada leva o JWT; um 401 encerra a sessão e volta ao login.
  */
 export default function AreaRh({ sessao, onSair, onSessaoExpirada, onToast }) {
-  const [aba, setAba] = useState('vagas');
+  const [aba, setAba] = useState('painel');
   const [regioes, setRegioes] = useState([]);
   const [cursos, setCursos] = useState([]);
   const tituloRef = useRef(null);
@@ -93,11 +95,17 @@ export default function AreaRh({ sessao, onSair, onSessaoExpirada, onToast }) {
       </div>
 
       <div id={`painel-${aba}`} role="tabpanel" aria-labelledby={`aba-${aba}`} className="pt-6">
-        {aba === 'vagas' ? (
-          <VagasRh chamar={chamar} regioes={regioes} cursos={cursos} onToast={onToast} />
-        ) : (
-          <DenunciasRh chamar={chamar} />
+        {aba === 'painel' && (
+          <PainelRh
+            chamar={chamar}
+            onIrPara={(destino) => {
+              setAba(destino);
+              abasRef.current[destino]?.focus();
+            }}
+          />
         )}
+        {aba === 'vagas' && <VagasRh chamar={chamar} regioes={regioes} cursos={cursos} onToast={onToast} />}
+        {aba === 'denuncias' && <DenunciasRh chamar={chamar} />}
       </div>
     </section>
   );

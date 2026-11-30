@@ -52,7 +52,8 @@ public class DenunciaService {
                 try {
                     Denuncia salva = repository.saveAndFlush(new Denuncia(gerarProtocolo(),
                         MascaraToken.mascarar(r.urlSuspeita().trim()), email,
-                        MascaraToken.mascarar(r.descricao().trim()), validacao, OffsetDateTime.now(clock)));
+                        MascaraToken.mascarar(r.descricao().trim()), validacao, OffsetDateTime.now(clock),
+                        Boolean.TRUE.equals(r.sofreuPrejuizo()) ? r.tipoPrejuizo() : null));
                     metricas.denuncia();
                     return new DenunciaResponse(true, salva.getProtocolo(), MENSAGEM);
                 } catch (DataIntegrityViolationException colisao) {

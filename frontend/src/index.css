@@ -46,6 +46,9 @@
   --cor-chat-fundo: 236 229 221;
   --cor-chat-enviada: 217 253 211;
   --cor-chat-recebida: 255 255 255;
+  /* Gráficos do painel do RH: duas séries categóricas validadas (CVD e contraste) */
+  --cor-serie-1: 37 125 224;
+  --cor-serie-2: 244 114 48;
 
   font-family: 'Inter', sans-serif;
   font-synthesis: none;
@@ -94,6 +97,8 @@
   --cor-chat-fundo: 0 0 0;
   --cor-chat-enviada: 18 18 18;
   --cor-chat-recebida: 0 0 0;
+  --cor-serie-1: 51 140 237;
+  --cor-serie-2: 231 102 36;
 
   color-scheme: dark;
 }

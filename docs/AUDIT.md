@@ -145,7 +145,7 @@ cd backend
 5. Faltam regionalidade, sugestões de vagas elegíveis, chat simulado e OCR.
 6. O texto "Comece estudando com a gente" e o card "Vaga reconhecida" precisam ser revisados para não sugerir autenticidade (regra: "nenhum resultado afirma vaga 100% autêntica").
 
-### 5.2 Segurança (`docs/SECURITY.md`, regras do `CLAUDE.md`)
+### 5.2 Segurança (`docs/SECURITY.md`, [regras do projeto](REGRAS_DO_PROJETO.md))
 1. **Enumeração de tokens.**
    - `GET /api/vagas/exemplos` expõe publicamente um token válido.
    - A mensagem "o token existe na base fictícia, mas não pertence à vaga selecionada" confirma que o token existe.

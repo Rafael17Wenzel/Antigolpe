@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CheckCircle2, CircleAlert, LoaderCircle, Send, ShieldAlert } from 'lucide-react';
 
-import { registrarDenuncia } from '../api';
+import { listarTiposPrejuizo, registrarDenuncia } from '../api';
 
 const inputClass =
   'w-full rounded-lg border border-borda-forte bg-superficie px-3 py-2.5 text-sm text-texto placeholder:text-texto-suave transition focus:border-primaria disabled:cursor-not-allowed disabled:bg-superficie-2';
@@ -17,15 +17,33 @@ export default function ReportForm({ urlInicial = '', idValidacao, descricaoRef,
   const [emailContato, setEmailContato] = useState('');
   const [descricao, setDescricao] = useState('');
   const [aceite, setAceite] = useState(false);
+  const [sofreuPrejuizo, setSofreuPrejuizo] = useState(false);
+  const [tipoPrejuizo, setTipoPrejuizo] = useState('');
+  const [tiposPrejuizo, setTiposPrejuizo] = useState(null);
   const [sending, setSending] = useState(false);
   const [report, setReport] = useState(null);
   const [error, setError] = useState(null);
+
+  // Opções de "Como você foi lesado?" vêm do backend (fonte única)
+  useEffect(() => {
+    let ativo = true;
+    listarTiposPrejuizo()
+      .then((tipos) => ativo && setTiposPrejuizo(tipos))
+      .catch(() => ativo && setTiposPrejuizo([]));
+    return () => {
+      ativo = false;
+    };
+  }, []);
 
   async function handleSubmit(event) {
     event.preventDefault();
 
     if (!urlSuspeita.trim() || !descricao.trim()) {
       setError('Informe o link suspeito e os detalhes da denúncia.');
+      return;
+    }
+    if (sofreuPrejuizo && !tipoPrejuizo) {
+      setError('Escolha como você foi lesado.');
       return;
     }
     if (!aceite) {
@@ -44,10 +62,14 @@ export default function ReportForm({ urlInicial = '', idValidacao, descricaoRef,
         descricao: descricao.trim(),
         idValidacao,
         aceiteAviso: aceite,
+        sofreuPrejuizo,
+        tipoPrejuizo,
       });
 
       setReport(resposta);
       setDescricao('');
+      setSofreuPrejuizo(false);
+      setTipoPrejuizo('');
       onToast({ message: `Denúncia registrada: ${resposta.protocolo}`, type: 'success' });
     } catch (err) {
       setError(err.message);
@@ -136,6 +158,59 @@ export default function ReportForm({ urlInicial = '', idValidacao, descricaoRef,
           <p id="descricao-dica" className="mt-1 text-[11px] text-texto">
             Não inclua senhas, documentos ou dados bancários.
           </p>
+        </div>
+
+        <div className="rounded-lg border border-borda-forte bg-superficie p-3 text-sm text-texto">
+          <label htmlFor="sofreuPrejuizo" className="flex min-h-[32px] cursor-pointer items-center gap-2 font-semibold">
+            <input
+              id="sofreuPrejuizo"
+              type="checkbox"
+              checked={sofreuPrejuizo}
+              onChange={(event) => {
+                setSofreuPrejuizo(event.target.checked);
+                if (!event.target.checked) setTipoPrejuizo('');
+              }}
+              disabled={sending}
+              aria-controls={sofreuPrejuizo ? 'prejuizo-detalhe' : undefined}
+              className="h-5 w-5 shrink-0 accent-primaria"
+            />
+            Você sofreu algum tipo de prejuízo?
+          </label>
+
+          {sofreuPrejuizo && (
+            <div id="prejuizo-detalhe" className="mt-3">
+              <label htmlFor="tipoPrejuizo" className={labelClass}>
+                Como você foi lesado? <span aria-hidden="true">*</span>
+                <span className="sr-only">(obrigatório)</span>
+              </label>
+              <select
+                id="tipoPrejuizo"
+                value={tipoPrejuizo}
+                onChange={(event) => setTipoPrejuizo(event.target.value)}
+                disabled={sending || !tiposPrejuizo?.length}
+                required
+                aria-invalid={Boolean(error) && !tipoPrejuizo}
+                aria-describedby={error ? errorId : undefined}
+                className={inputClass}
+              >
+                <option value="">{tiposPrejuizo === null ? 'Carregando…' : 'Selecione'}</option>
+                {(tiposPrejuizo || []).map((t) => (
+                  <option key={t.valor} value={t.valor}>
+                    {t.rotulo}
+                  </option>
+                ))}
+              </select>
+              {tiposPrejuizo?.length === 0 && (
+                <p className="mt-1 text-xs text-perigo-texto">
+                  Não foi possível carregar as opções. Tente novamente em instantes.
+                </p>
+              )}
+              <p className="mt-1 text-[11px] text-texto">
+                Se você pagou ou passou dados bancários, procure também seu banco e registre um boletim
+                de ocorrência.
+              </p>
+            </div>
+          )}
         </div>
 
         <div className="rounded-lg border border-borda-forte bg-superficie p-3 text-xs leading-relaxed text-texto">

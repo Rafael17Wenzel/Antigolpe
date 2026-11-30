@@ -34,6 +34,7 @@ export default {
           recebida: v('chat-recebida'),
         },
         foco: v('foco'),
+        serie: { 1: v('serie-1'), 2: v('serie-2') },
       },
       fontFamily: {
         sans: ['Inter', 'sans-serif'],

@@ -12,6 +12,11 @@ async function entrar(page, usuario = 'root', senha = 'root') {
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
 }
 
+async function abrirVagas(page) {
+  await page.getByRole('tab', { name: 'Vagas' }).click();
+  await expect(page.getByRole('heading', { name: 'Vagas cadastradas' })).toBeVisible();
+}
+
 async function semViolacoes(page, contexto) {
   const { violations } = await new AxeBuilder({ page }).withTags(WCAG).analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes.length}`), contexto).toEqual([]);
@@ -25,6 +30,32 @@ test.describe('Área do RH (Sprint 11)', () => {
     await page.getByRole('banner').getByRole('button', { name: 'Sair' }).click();
     await expect(page.locator('#validador')).toBeVisible();
     await expect(page).not.toHaveURL(/#\/(login|admin)/);
+  });
+
+  test('painel mostra indicadores, gráficos com tabela e atalhos', async ({ page, request }) => {
+    const r = await request.post('http://localhost:8080/api/denuncias', {
+      data: { urlSuspeita: 'http://painel.example', descricao: 'Teste do painel', aceiteAviso: true, sofreuPrejuizo: true, tipoPrejuizo: 'PAGAMENTO' },
+    });
+    expect(r.status()).toBe(201);
+    await request.post('http://localhost:8080/api/vagas/validar', { data: { tokenOuLink: TOKENS.sp } });
+
+    await entrar(page);
+    const painel = page.getByRole('tabpanel');
+    await expect(painel.getByRole('heading', { name: 'Visão geral' })).toBeVisible();
+    for (const rotulo of ['Vagas publicadas', 'Tokens ativos', 'Consultas (30 dias)', 'Denúncias (30 dias)']) {
+      await expect(painel.getByRole('list', { name: 'Indicadores' })).toContainText(rotulo);
+    }
+    await expect(painel.getByRole('img', { name: /Consultas por dia/ })).toBeVisible();
+    await expect(painel.getByRole('region', { name: 'Como as pessoas foram lesadas' })).toContainText('Paguei taxa ou valor');
+
+    // Dados dos gráficos também em tabela
+    const consultas = painel.getByRole('region', { name: 'Consultas por dia' });
+    await consultas.getByText('Ver dados em tabela').click();
+    await expect(consultas.getByRole('table')).toBeVisible();
+
+    await painel.getByRole('button', { name: /Ver todas as denúncias/ }).click();
+    await expect(page.getByRole('tab', { name: 'Denúncias' })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tabpanel')).toContainText('Paguei taxa ou valor (Pix, boleto, cartão)');
   });
 
   test('rota protegida: sem login vai para a tela de login', async ({ page }) => {
@@ -44,6 +75,9 @@ test.describe('Área do RH (Sprint 11)', () => {
     await entrar(page);
     await expect(page).toHaveURL(/#\/admin$/);
     await expect(page.getByRole('heading', { name: 'Gestão de vagas — RH' })).toBeFocused();
+    // A aba inicial é o painel
+    await expect(page.getByRole('tab', { name: 'Painel' })).toHaveAttribute('aria-selected', 'true');
+    await abrirVagas(page);
     const linha = page.getByRole('row', { name: /Analista de Segurança da Informação/ });
     await expect(linha.getByTestId('token-em-uso')).toHaveText(TOKENS.sp);
 
@@ -64,13 +98,16 @@ test.describe('Área do RH (Sprint 11)', () => {
   test('criar vaga gera token que o validador confirma; editar, encerrar e excluir', async ({ page }) => {
     const cargo = `Analista E2E ${Date.now()}`;
     await entrar(page);
+    await abrirVagas(page);
     await page.getByRole('button', { name: 'Nova vaga' }).click();
     await expect(page.getByRole('heading', { name: 'Nova vaga' })).toBeFocused();
 
     await page.fill('#vaga-cargo', cargo);
     await page.selectOption('#vaga-modalidade', 'PRESENCIAL');
     await page.selectOption('#vaga-uf', 'TO');
-    await page.fill('#vaga-cidade', 'Palmas');
+    // Cidade: lista dos municípios do IBGE da UF escolhida
+    await expect(page.locator('#vaga-cidade option')).toHaveCount(140);
+    await page.selectOption('#vaga-cidade', 'Palmas');
     await page.fill('#vaga-fonte', 'Cadastro de teste automatizado');
     await page.getByLabel('Educação financeira').check();
     await page.getByRole('button', { name: 'Criar vaga e gerar token' }).click();
@@ -88,6 +125,7 @@ test.describe('Área do RH (Sprint 11)', () => {
 
     // Editar (mesma região mantém o token)
     await page.goto('/#/admin');
+    await abrirVagas(page);
     await page.getByRole('button', { name: `Editar ${cargo}` }).click();
     await page.fill('#vaga-cargo', `${cargo} Sênior`);
     await page.getByRole('button', { name: 'Salvar alterações' }).click();
@@ -114,6 +152,7 @@ test.describe('Área do RH (Sprint 11)', () => {
 
   test('formulário exige campos e valida no servidor', async ({ page }) => {
     await entrar(page);
+    await abrirVagas(page);
     await page.getByRole('button', { name: 'Nova vaga' }).click();
     await page.getByRole('button', { name: 'Criar vaga e gerar token' }).click();
     await expect(page.getByRole('alert')).toContainText('Preencha: cargo, UF, fonte');
@@ -158,6 +197,9 @@ test.describe('Área do RH (Sprint 11)', () => {
       if (tema === 'alto contraste') await ativarAltoContraste(page);
       await entrar(page);
       await expect(page.getByRole('heading', { name: 'Gestão de vagas — RH' })).toBeVisible();
+      await page.getByRole('heading', { name: 'Visão geral' }).waitFor();
+      await semViolacoes(page, `painel / ${tema}`);
+      await abrirVagas(page);
       await page.getByTestId('token-em-uso').first().waitFor();
       await semViolacoes(page, `vagas / ${tema}`);
       await page.getByRole('button', { name: 'Nova vaga' }).click();

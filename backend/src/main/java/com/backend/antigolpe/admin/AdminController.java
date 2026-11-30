@@ -20,11 +20,20 @@ public class AdminController {
     private final AdminVagaService vagas;
     private final DenunciaRepository denuncias;
     private final CursoConsulta cursos;
+    private final PainelService painel;
 
-    public AdminController(AdminVagaService vagas, DenunciaRepository denuncias, CursoConsulta cursos) {
+    public AdminController(AdminVagaService vagas, DenunciaRepository denuncias, CursoConsulta cursos,
+                           PainelService painel) {
         this.vagas = vagas;
         this.denuncias = denuncias;
         this.cursos = cursos;
+        this.painel = painel;
+    }
+
+    /** Indicadores, séries e listas curtas do painel do RH. */
+    @GetMapping("/painel")
+    public PainelService.Painel painel() {
+        return painel.montar();
     }
 
     @GetMapping("/vagas")
@@ -69,7 +78,9 @@ public class AdminController {
     public List<DenunciaView> listarDenuncias() {
         return denuncias.findTop500ByOrderByRegistradaEmDescIdDesc().stream()
             .map(d -> new DenunciaView(d.getProtocolo(), d.getRegistradaEm(), d.getUrlSuspeita(),
-                d.getDescricao(), d.getEmailContato(), d.getValidacaoId() != null))
+                d.getDescricao(), d.getEmailContato(), d.getValidacaoId() != null, d.isSofreuPrejuizo(),
+                d.getTipoPrejuizo() == null ? null : d.getTipoPrejuizo().name(),
+                d.getTipoPrejuizo() == null ? null : d.getTipoPrejuizo().rotulo()))
             .toList();
     }
 }

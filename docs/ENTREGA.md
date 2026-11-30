@@ -19,6 +19,10 @@
 | Cursos recomendados | **Links reais, dados resumidos** | Títulos e categorias do catálogo público da Escola Virtual; descrições escritas para o protótipo; carga horária não informada (consultar o catálogo) |
 | Sugestões regionais | **Real sobre dados fictícios** | Até 3 vagas publicadas da UF escolhida pela pessoa, depois remotas; sem geolocalização |
 | Alto contraste e acessibilidade | **Real** | Tema próprio, teclado, foco, leitor de tela (rótulos/regiões vivas), movimento reduzido; axe sem violações A/AA |
+| Cidades do cadastro de vagas | **Real (dados públicos do IBGE)** | 5.571 registros vinculados à UF; combobox dependente da UF; o backend valida cidade × UF |
+| Prejuízo na denúncia | **Real no protótipo** | Caixa + 6 opções fixas; salvo com a denúncia e exibido ao RH; nenhum valor em dinheiro é perguntado |
+| Painel do RH | **Real sobre os dados do protótipo** | Indicadores, gráficos e listas calculados no backend; mesma proteção por JWT |
+| Coleção Postman | **Real** | `postman/`: 22 requisições, ambientes local e Render |
 | Simulador de chat | **Simulação visual** | Não é o WhatsApp; nada é enviado a aplicativos de mensagem |
 | Leitura de print por IA | **Real, integração com o Google Gemini** (com a chave do projeto) | Só com aceite da pessoa; via backend (`GEMINI_API_KEY`); a IA apenas sugere o token, que passa por revisão humana e pelo cadastro. Não é integração oficial nem do Bradesco |
 | Leitura de print local (OCR) | **Experimental / fallback** | `tesseract.js` no navegador, usada sem o aceite ou quando a IA falha; a imagem não sai do dispositivo |
@@ -32,7 +36,7 @@
 - **Área do RH com um único usuário fixo (`root`/`root`)** e token em texto puro no banco: aceitáveis só em demonstração (D056, D057). Denúncias são somente leitura.
 - **Limite de requisições em memória:** vale por instância (suficiente para uma instância).
 - **OCR experimental:** falha com fonte pequena, fundo colorido ou compressão forte; primeiro uso baixa ~10 MB.
-- **Gemini:** depende da chave, da cota e da rede; na cota gratuita o Google pode guardar e revisar as imagens enviadas (termos do Gemini API). O teste automático usa respostas simuladas: a chamada real ao Google não foi testada no ambiente do assistente (sem acesso de rede ao serviço).
+- **Gemini:** depende da chave, da cota e da rede; na cota gratuita o Google pode guardar e revisar as imagens enviadas (termos do Gemini API). O teste automático usa respostas simuladas: a chamada real ao Google não foi testada no ambiente de desenvolvimento (sem acesso de rede ao serviço).
 - **Plano gratuito do Render:** API hiberna após 15 min sem uso; banco gratuito expira em 30 dias e não tem backup (`docs/DEPLOY.md`).
 - **Verificações manuais pendentes:** leitor de tela real (NVDA/VoiceOver), zoom de 200% e dispositivos móveis reais (`docs/A11Y_EVIDENCIAS.md`).
 - **Dependências de build:** alerta de `picomatch` (ReDoS) em Tailwind 3/Vite, sem impacto no código servido (D048).
@@ -45,7 +49,7 @@
 |---|---|
 | Como rodar, variáveis, API | [`README.md`](../README.md) |
 | Arquitetura, MER, DER | [`arquitetura.md`](arquitetura.md), [`mer.md`](mer.md), [`der.md`](der.md) |
-| Contrato OpenAPI | [`contracts/api.yaml`](../contracts/api.yaml) (v0.6.0) |
+| Contrato OpenAPI | [`contracts/api.yaml`](../contracts/api.yaml) (v0.9.0) |
 | Roteiro de demonstração | [`ROTEIRO_DEMO.md`](ROTEIRO_DEMO.md) |
 | Deploy, custos, rollback, backup | [`DEPLOY.md`](DEPLOY.md) |
 | Segurança, observabilidade, privacidade | [`SEGURANCA_EVIDENCIAS.md`](SEGURANCA_EVIDENCIAS.md), [`OBSERVABILIDADE.md`](OBSERVABILIDADE.md), [`PRIVACIDADE.md`](PRIVACIDADE.md) |
